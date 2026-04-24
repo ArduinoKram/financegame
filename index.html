@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<title>Фінансова гра: Депозит vs ОВДП</title>
+<style>
+  body {
+    font-family: Arial;
+    background: linear-gradient(135deg, #cce5ff, #d4edda);
+    text-align: center;
+    padding: 20px;
+  }
+
+  .container {
+    background: white;
+    border-radius: 15px;
+    padding: 20px;
+    max-width: 650px;
+    margin: auto;
+    box-shadow: 0 0 15px rgba(0,0,0,0.2);
+  }
+
+  select, input {
+    padding: 5px;
+    margin: 5px;
+    border-radius: 5px;
+  }
+
+  button {
+    margin: 10px;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    background-color: #007bff;
+    color: white;
+  }
+
+  .balance {
+    font-size: 18px;
+    margin: 5px;
+  }
+
+  .log {
+    margin-top: 15px;
+    text-align: left;
+    max-height: 180px;
+    overflow-y: auto;
+    background: #f8f9fa;
+    padding: 10px;
+    border-radius: 10px;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>💰 Фінансова гра</h2>
+
+  <div class="balance">₴: <span id="uah">10000</span></div>
+  <div class="balance">$: <span id="usd">200</span></div>
+  <div class="balance">€: <span id="eur">150</span></div>
+
+  <h3>📊 Депозит</h3>
+
+  Валюта:
+  <select id="currency">
+    <option value="uah">₴</option>
+    <option value="usd">$</option>
+    <option value="eur">€</option>
+  </select>
+
+  Сума:
+  <input type="number" id="amount" value="1000">
+
+  Ставка:
+  <select id="rate">
+    <option value="0.08">8%</option>
+    <option value="0.10">10%</option>
+    <option value="0.12">12%</option>
+  </select>
+
+  Період (міс):
+  <select id="period">
+    <option value="3">3</option>
+    <option value="6">6</option>
+    <option value="12">12</option>
+  </select>
+
+  <br>
+  <button onclick="makeDeposit()">🏦 Відкрити депозит</button>
+
+  <h3>📈 ОВДП</h3>
+  <button onclick="buyOVDP()">Купити ОВДП (14%, 6 міс)</button>
+
+  <h3>⏭ Час</h3>
+  <button onclick="nextMonth()">Наступний місяць</button>
+  <button onclick="resetGame()">Скинути</button>
+
+  <div class="log" id="log"></div>
+</div>
+
+<script>
+let money = { uah: 10000, usd: 200, eur: 150 };
+let investments = [];
+
+function update() {
+  document.getElementById("uah").innerText = Math.round(money.uah);
+  document.getElementById("usd").innerText = Math.round(money.usd);
+  document.getElementById("eur").innerText = Math.round(money.eur);
+}
+
+function log(text) {
+  document.getElementById("log").innerHTML =
+    "<p>" + text + "</p>" + document.getElementById("log").innerHTML;
+}
+
+function makeDeposit() {
+  let cur = document.getElementById("currency").value;
+  let amount = parseFloat(document.getElementById("amount").value);
+  let rate = parseFloat(document.getElementById("rate").value);
+  let period = parseInt(document.getElementById("period").value);
+
+  if (money[cur] >= amount) {
+    money[cur] -= amount;
+    investments.push({
+      type: "deposit",
+      currency: cur,
+      amount: amount,
+      rate: rate,
+      months: period
+    });
+
+    log(`Депозит: ${amount} ${cur.toUpperCase()} на ${period} міс під ${rate*100}%`);
+  } else {
+    log("Недостатньо коштів!");
+  }
+
+  update();
+}
+
+function buyOVDP() {
+  let amount = 1000;
+
+  if (money.uah >= amount) {
+    money.uah -= amount;
+
+    investments.push({
+      type: "ovdp",
+      currency: "uah",
+      amount: amount,
+      rate: 0.14,
+      months: 6
+    });
+
+    log("Куплено ОВДП: 1000 грн на 6 міс (14%)");
+  } else {
+    log("Недостатньо гривень!");
+  }
+
+  update();
+}
+
+function nextMonth() {
+  let profitSummary = 0;
+
+  investments.forEach(inv => {
+    if (inv.months > 0) {
+      let profit = inv.amount * inv.rate / 12;
+      money[inv.currency] += profit;
+      profitSummary += profit;
+      inv.months--;
+
+      if (inv.months === 0) {
+        money[inv.currency] += inv.amount;
+        log("Інвестиція завершена, кошти повернено!");
+      }
+    }
+  });
+
+  money.usd += (Math.random() - 0.5) * 5;
+  money.eur += (Math.random() - 0.5) * 5;
+
+  log("Дохід за місяць: +" + profitSummary.toFixed(2));
+
+  update();
+}
+
+function resetGame() {
+  money = { uah: 10000, usd: 200, eur: 150 };
+  investments = [];
+  document.getElementById("log").innerHTML = "";
+  update();
+}
+
+update();
+</script>
+
+</body>
+</html>
